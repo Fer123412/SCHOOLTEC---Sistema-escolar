@@ -3,13 +3,13 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Professor extends Pessoa{
-    private String registro;
+    private int registro;
     private String especialidade;
     private List<Disciplina> disciplinas;
     
-    public Professor(String nome, String cpf, String dataNascimento, String email, String registro, String especialidade){
+    public Professor(String nome, String cpf, String dataNascimento, String email, int registro, String especialidade){
         super(nome, cpf,dataNascimento, email);
-        if(registro == null || registro.isEmpty()){
+        if(registro == 0){
             throw new IllegalArgumentException("Registro nao pode ser nulo ou vazio.");
         }
         if(especialidade == null || especialidade.isEmpty()){
@@ -37,7 +37,9 @@ public class Professor extends Pessoa{
         String email = sc.nextLine();
 
         System.out.print("Registro: ");
-        String registro = sc.nextLine();
+        int registro = sc.nextInt();
+
+        sc.nextLine();
 
         System.out.print("Especialidade: ");
         String especialidade = sc.nextLine();
@@ -65,4 +67,7 @@ public class Professor extends Pessoa{
         return "Professor{nome=" + getNome() + ", Especialidade=" + this.especialidade + "}";
     }
 
+    public int getRegistro(){ return this.registro; }
+    public String getEspecialidade(){ return this.especialidade; }
+    public void setEspecialidade(String especialidade){ this.especialidade = especialidade; }
 }

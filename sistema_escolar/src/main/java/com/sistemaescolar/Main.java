@@ -2,7 +2,11 @@ package com.sistemaescolar;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Scanner;
+
+import com.sistemaescolar.exception.CadastroDuplicadoException;
 import com.sistemaescolar.model.*;
+import com.sistemaescolar.service.AlunoService;
+import com.sistemaescolar.service.ProfessorService;
 
 
 public class Main {
@@ -14,6 +18,8 @@ public class Main {
         List<Disciplina> disciplinas = new ArrayList<>();
         List<Turma> turmas = new ArrayList<>();
         List<Curso> cursos = new ArrayList<>();
+        AlunoService alunoService = new AlunoService();
+        ProfessorService professorService = new  ProfessorService();
     
         do{
             System.out.print("\n============================");
@@ -47,15 +53,24 @@ public class Main {
 
             switch (op) {
                 case 1:
-                    Aluno aluno = Aluno.cadastrarAluno(scan);
-                    System.out.print("Cadastro feitoo!");
-                    alunos.add(aluno);
+                    try{
+                        Aluno aluno = Aluno.cadastrarAluno(scan);
+                        alunoService.cadastrar(aluno);
+                        System.out.println("Cadastro feito!");
+                    }catch (CadastroDuplicadoException | IllegalArgumentException e){
+                        System.out.println("Erro: " + e.getMessage());
+                    }
                     break;
 
                 case 2:
-                    Professor prof = Professor.cadastrarProfessor(scan);
-                    System.out.print("Cadastro feitoo!");
-                    profs.add(prof);
+                    try{
+                        Professor prof = Professor.cadastrarProfessor(scan);
+                        professorService.cadastrar(prof);
+                        System.out.print("Cadastro feito");
+                    }catch (CadastroDuplicadoException | IllegalArgumentException e){
+                        System.out.println("Erro: " + e.getMessage());
+                    }
+                    
                     break;
 
                 case 3:
@@ -79,15 +94,14 @@ public class Main {
                     break;
 
                 case 6:
-                    if(alunos == null || alunos.isEmpty()){
-                        System.out.print("\nNenhum aluno cadastrado!");
+                    System.out.print("\n================================");
+                    System.out.print("\n             ALUNOS             ");
+                    System.out.print("\n================================");
+                    if(alunoService.listar().isEmpty()){
+                        System.out.println("Nenhum aluno cadastrado!");
                     }else{
-                        System.out.print("\n================================");
-                        System.out.print("\n             ALUNOS             ");
-                        System.out.print("\n================================");
-                        
-                        for(Aluno a : alunos){
-                            System.out.print("\n" + a.toString());
+                        for(Aluno a : alunoService.listar()){
+                            System.out.print(a);
                         }
                     }
                     break;
@@ -95,11 +109,11 @@ public class Main {
                     System.out.print("\n================================");
                     System.out.print("\n          PROFESSORES           ");
                     System.out.print("\n================================");
-                    if(profs == null || profs.isEmpty()){
-                        System.out.print("\nNenhum professor cadastrado!");
+                    if(professorService.listar().isEmpty()){
+                        System.out.print("Nenhum professor cadastrado!");
                     }else{
-                        for(Professor p : profs){
-                            System.out.print("\n" + p.toString());
+                        for(Professor p : professorService.listar()){
+                            System.out.print(p);
                         }
                     }
                     break;
@@ -129,7 +143,31 @@ public class Main {
                         }
                     }
                     break;
-
+                
+                case 10:
+                    System.out.print("\n===============================");
+                    System.out.print("\n         BUSCAS(ALUNOS)        ");
+                    System.out.print("\n===============================");
+                    System.out.print("Nome (ou parte): ");
+                    List<Aluno> achados = alunoService.buscarPorTrecho(scan.nextLine());
+                    if(achados.isEmpty()){
+                        System.out.print("nenhum aluno encontrado!");
+                    }else{
+                        achados.forEach(System.out::println);
+                    }
+                    break;
+                case 11:
+                    System.out.print("\n===============================");
+                    System.out.print("\n      BUSCAS(PROFESSORES)      ");
+                    System.out.print("\n===============================");
+                    System.out.print("Nome (ou parte): ");
+                    List<Professor> achadProfessors = professorService.buscarPorTrecho(scan.nextLine());
+                    if(achadProfessors.isEmpty()){
+                        System.out.print("nenhum aluno encontrado!");
+                    }else{
+                        achadProfessors.forEach(System.out::println);
+                    }
+                    break;
                 case 0:
                     System.out.print("Sistema Encerrado...");
                     break;
