@@ -3,7 +3,9 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import com.sistemaescolar.exception.AlunoNaoEncontradoException;
 import com.sistemaescolar.exception.CadastroDuplicadoException;
+import com.sistemaescolar.exception.ProfessorNaoEncontradoException;
 import com.sistemaescolar.model.*;
 import com.sistemaescolar.service.AlunoService;
 import com.sistemaescolar.service.ProfessorService;
@@ -168,6 +170,12 @@ public class Main {
                         achadProfessors.forEach(System.out::println);
                     }
                     break;
+                case 12:
+                    editarCadastro(scan, alunoService, professorService);
+                    break;
+                case 13:
+                    removerCadastro(scan, alunoService, professorService);
+                    break;
                 case 0:
                     System.out.print("Sistema Encerrado...");
                     break;
@@ -180,6 +188,82 @@ public class Main {
         }while(op != 0);
     
         scan.close();
-        
+
+    }
+
+    private static void editarCadastro(Scanner sc, AlunoService alunoService, ProfessorService professorService){
+        System.out.print("\n[1]Aluno [2]Professor [0]Voltar");
+        System.out.print("\n>");
+        int tipo = sc.nextInt();
+        sc.nextLine();
+
+        if(tipo == 0){ return; }
+
+        System.out.print("CPF: ");
+        String cpf = sc.nextLine();
+
+        if(tipo == 1){
+            var aluno = alunoService.buscarPorCpf(cpf);
+            if(aluno.isEmpty()){
+                System.out.print("Aluno nao encontrado!");
+                return;
+            }
+            System.out.println("\nAtual: \n" + aluno.get());
+        }else if(tipo == 2){
+            var prof = professorService.buscarPorCpf(cpf);
+            if(prof.isEmpty()){
+                System.out.print("Professor nao encontrado!");
+                return ;
+            }
+            System.out.println("\nAtual: \n" + prof.get());
+        }else{
+            System.out.print("Opcao invalida!");
+            return ;
+        }
+
+        System.out.print("Novo nome(Enter para manter): ");
+        String nome = sc.nextLine();
+        System.out.print("Novo email(Enter para manter): ");
+        String email = sc.nextLine();
+
+        try{
+            if(tipo == 1){
+                alunoService.editar(cpf, nome, email);
+            }else{
+                System.out.print("Nova especialidade: ");
+                String esp = sc.nextLine();
+                professorService.editar(cpf, nome, email, esp);
+            }
+            System.out.println("Cadastro atualizado!");
+        } catch(ProfessorNaoEncontradoException e){
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    private static void removerCadastro(Scanner sc, AlunoService alunoService, ProfessorService professorService){
+        System.out.print("\n[1]Aluno [2]Professor [0]Voltar");
+        int tipo = sc.nextInt();
+        sc.nextLine();
+
+        if(tipo == 0){
+            return ;
+        }
+
+        System.out.print("CPF: ");
+        String cpf = sc.nextLine();
+
+        try{
+            if(tipo == 1){
+                alunoService.remover(cpf);
+            }else if(tipo == 2){
+                professorService.remover(cpf);
+            }else {
+                System.out.println("Opcao invalida!");
+                return ;
+            }
+            System.out.print("Cadastro removido!");
+        }catch (AlunoNaoEncontradoException | ProfessorNaoEncontradoException e){
+            System.out.println("Erro: " + e.getMessage());
+        }
     }
 }
