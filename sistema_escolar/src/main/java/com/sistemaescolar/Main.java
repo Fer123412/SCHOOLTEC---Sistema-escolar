@@ -1,27 +1,29 @@
+
 package com.sistemaescolar;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-import com.sistemaescolar.exception.AlunoNaoEncontradoException;
-import com.sistemaescolar.exception.CadastroDuplicadoException;
-import com.sistemaescolar.exception.ProfessorNaoEncontradoException;
+import com.sistemaescolar.exception.*;
 import com.sistemaescolar.model.*;
-import com.sistemaescolar.service.AlunoService;
-import com.sistemaescolar.service.ProfessorService;
+import com.sistemaescolar.service.*;
 
 
 public class Main {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         int op;
+
         List<Aluno> alunos = new ArrayList<>();
         List<Professor> profs = new ArrayList<>();
         List<Disciplina> disciplinas = new ArrayList<>();
         List<Turma> turmas = new ArrayList<>();
         List<Curso> cursos = new ArrayList<>();
+
         AlunoService alunoService = new AlunoService();
         ProfessorService professorService = new  ProfessorService();
+        MatriculaService matriculaService = new MatriculaService();
+        NotaService notaService = new NotaService(matriculaService);
     
         do{
             System.out.print("\n============================");
@@ -41,7 +43,7 @@ public class Main {
             System.out.print("\n  --------- Buscar -------- ");
             System.out.print("\n= [10]Buscar Aluno         =");
             System.out.print("\n= [11]Buscar Professor     =");
-            System.out.print("\n  ------   Gerenciar  ----- ");
+            System.out.print("\n  ------- Gerenciar ------- ");
             System.out.print("\n= [12]Editar cadastro      =");
             System.out.print("\n= [13]Remover cadastro     =");
             System.out.print("\n  --------- Acoes --------- ");
@@ -72,7 +74,6 @@ public class Main {
                     }catch (CadastroDuplicadoException | IllegalArgumentException e){
                         System.out.println("Erro: " + e.getMessage());
                     }
-                    
                     break;
 
                 case 3:
@@ -176,6 +177,12 @@ public class Main {
                 case 13:
                     removerCadastro(scan, alunoService, professorService);
                     break;
+                case 14:
+                    matricularAluno(scan, alunoService, turmas, matriculaService);
+                    break;
+                case 15:
+                    lancarNota(scan, alunoService, disciplinas, notaService);
+                    break;
                 case 0:
                     System.out.print("Sistema Encerrado...");
                     break;
@@ -263,6 +270,63 @@ public class Main {
             }
             System.out.print("Cadastro removido!");
         }catch (AlunoNaoEncontradoException | ProfessorNaoEncontradoException e){
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    private static void matricularAluno(Scanner sc, AlunoService alunoService, List<Turma> turmas, MatriculaService matriculaService){
+        System.out.print("CPF: ");
+        var aluno = alunoService.buscarPorCpf(sc.nextLine());
+        if(aluno.isEmpty()){
+            System.out.println("Aluno nao encontrado!");
+            return ;
+        }
+
+        System.out.print("Codigo: ");
+        int codigo = sc.nextInt();
+        var turma = turmas.stream().filter(t -> t.getCodigo() == codigo).findFirst();
+        if(turma.isEmpty()){
+            System.out.print("Turma nao encontrada!");
+            return ;
+        }
+
+        try{
+            matriculaService.matricular(aluno.get(), turma.get());
+            System.out.print("Matricula realizada! ");
+        }catch (MatriculaDuplicadaException e){
+            System.out.print("Erro: " + e.getMessage());
+        }
+
+    }
+
+    private static void lancarNota(Scanner scan, AlunoService alunoService,List<Disciplina> disciplinas, NotaService notaService) {
+        System.out.print("CPF do aluno: ");
+        var aluno = alunoService.buscarPorCpf(scan.nextLine());
+        if (aluno.isEmpty()) { System.out.println("Aluno nao encontrado!"); return; }
+
+        System.out.print("Disciplina: ");
+        String nomeDisc = scan.nextLine();
+        var disc = disciplinas.stream()
+                .filter(d -> d.getNome().equalsIgnoreCase(nomeDisc)).findFirst();
+        if (disc.isEmpty()) { System.out.println("Disciplina nao encontrada!"); return; }
+
+        System.out.print("Tipo (P1, P2, Trabalho...): ");
+        String tipo = scan.nextLine();
+
+        double valor;
+        try {
+            System.out.print("Nota (0 a 10): ");
+            valor = Double.parseDouble(scan.nextLine().trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            System.out.println("Valor invalido!");
+            return;
+        }
+
+        try {
+            notaService.lancar(aluno.get(), disc.get(), valor, tipo);
+            double media = notaService.calcularMedia(aluno.get(), disc.get());
+            System.out.printf("Nota lancada! Media atual: %.1f (%s)%n", media, notaService.calcularSituacao(aluno.get(), disc.get()));
+        } catch (NotaInvalidaException | MatriculadNaoencontradaException | IllegalArgumentException e) {
             System.out.println("Erro: " + e.getMessage());
         }
     }

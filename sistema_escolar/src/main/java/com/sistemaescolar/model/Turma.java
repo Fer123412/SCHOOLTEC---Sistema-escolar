@@ -28,6 +28,8 @@ public class Turma {
         return disciplina;
     }
 
+    public List<Aluno> getAluno(){ return alunos; }
+
     public void listarturma(){
         System.out.print("\nCodigo: " + codigo);
         System.out.print("\nAno: " + ano);
