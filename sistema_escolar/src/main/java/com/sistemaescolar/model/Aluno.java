@@ -52,7 +52,7 @@ public class Aluno extends Pessoa {
 
     @Override 
     public String toString(){
-        return "Aluno{" + "Nome=" + getNome() + "," + "Curso=" + this.curso + "}";
+        return "Aluno{" + "Nome=" + getNome() + "," + "Curso=" + this.curso + ",Matricula=" + this.matricula + "}";
     }
 
     //Getters e Setters

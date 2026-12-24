@@ -6,6 +6,9 @@ import java.util.Scanner;
 
 import com.sistemaescolar.exception.*;
 import com.sistemaescolar.model.*;
+import com.sistemaescolar.repository.Repository;
+import com.sistemaescolar.repository.file.AlunoFileRepository;
+import com.sistemaescolar.repository.file.ProfessorFileRepository;
 import com.sistemaescolar.service.*;
 
 
@@ -14,14 +17,14 @@ public class Main {
         Scanner scan = new Scanner(System.in);
         int op;
 
-        List<Aluno> alunos = new ArrayList<>();
-        List<Professor> profs = new ArrayList<>();
+        Repository<Aluno, String> alunos;
+        Repository<Professor, String> profs;
         List<Disciplina> disciplinas = new ArrayList<>();
         List<Turma> turmas = new ArrayList<>();
         List<Curso> cursos = new ArrayList<>();
 
-        AlunoService alunoService = new AlunoService();
-        ProfessorService professorService = new  ProfessorService();
+        AlunoService alunoService = new AlunoService(new AlunoFileRepository("dados/alunos.csv"));
+        ProfessorService professorService = new  ProfessorService(new ProfessorFileRepository("dados/professoresdados.csv"));
         MatriculaService matriculaService = new MatriculaService();
         NotaService notaService = new NotaService(matriculaService);
     
@@ -77,13 +80,13 @@ public class Main {
                     break;
 
                 case 3:
-                    Disciplina disciplina = Disciplina.cadastrarDisciplina(scan, profs);
+                    Disciplina disciplina = Disciplina.cadastrarDisciplina(scan, professorService.listar());
                     System.out.print("Cadastro feitoo!");
                     disciplinas.add(disciplina);
                     break;
 
                 case 4:
-                    Turma turma = Turma.cadastrarTurmas(scan, alunos, disciplinas, profs);
+                    Turma turma = Turma.cadastrarTurmas(scan, alunoService.listar(), disciplinas, professorService.listar());
                     System.out.print("Cadastro feitoo!");
                     turmas.add(turma);
                     break;
@@ -101,10 +104,10 @@ public class Main {
                     System.out.print("\n             ALUNOS             ");
                     System.out.print("\n================================");
                     if(alunoService.listar().isEmpty()){
-                        System.out.println("Nenhum aluno cadastrado!");
+                        System.out.println("\nNenhum aluno cadastrado!");
                     }else{
                         for(Aluno a : alunoService.listar()){
-                            System.out.print(a);
+                            System.out.print("\n" + a);
                         }
                     }
                     break;
@@ -113,10 +116,10 @@ public class Main {
                     System.out.print("\n          PROFESSORES           ");
                     System.out.print("\n================================");
                     if(professorService.listar().isEmpty()){
-                        System.out.print("Nenhum professor cadastrado!");
+                        System.out.print("\nNenhum professor cadastrado!");
                     }else{
                         for(Professor p : professorService.listar()){
-                            System.out.print(p);
+                            System.out.print("\n" + p);
                         }
                     }
                     break;

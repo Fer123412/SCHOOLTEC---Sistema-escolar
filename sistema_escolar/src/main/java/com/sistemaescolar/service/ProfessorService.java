@@ -1,17 +1,20 @@
 package com.sistemaescolar.service;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import com.sistemaescolar.exception.ProfessorNaoEncontradoException;
 import com.sistemaescolar.exception.CadastroDuplicadoException;
+import com.sistemaescolar.exception.ProfessorNaoEncontradoException;
 import com.sistemaescolar.model.Professor;
+import com.sistemaescolar.repository.Repository;
 
 public class ProfessorService {
 
-    private final List<Professor> professores = new ArrayList<>();
+    private final Repository<Professor, String> repository;
+
+    public ProfessorService(Repository<Professor, String> repository) {
+        this.repository = repository;
+    }
 
     // ---------- CREATE ----------
     public void cadastrar(Professor professor) {
@@ -29,42 +32,41 @@ public class ProfessorService {
             throw new CadastroDuplicadoException(
                 "Ja existe professor com o registro " + professor.getRegistro());
         }
-        professores.add(professor);
+        repository.salvar(professor);
     }
 
     // ---------- READ ----------
     public List<Professor> listar() {
-        return Collections.unmodifiableList(professores);
+        return repository.listar();
     }
 
     public Optional<Professor> buscarPorCpf(String cpf) {
-        return professores.stream()
-                .filter(p -> p.getCpf().equals(cpf))
-                .findFirst();
+        return repository.buscarPorId(cpf);   // o id do repositorio e o CPF
     }
 
     public Optional<Professor> buscarPorRegistro(int registro) {
-        return professores.stream()
+        return repository.listar().stream()
                 .filter(p -> p.getRegistro() == registro)
                 .findFirst();
     }
 
     public Optional<Professor> buscarPorNome(String nome) {
-        return professores.stream()
+        return repository.listar().stream()
                 .filter(p -> p.getNome().equalsIgnoreCase(nome))
                 .findFirst();
     }
 
     public List<Professor> buscarPorTrecho(String trecho) {
         String busca = trecho.toLowerCase();
-        return professores.stream()
+        return repository.listar().stream()
                 .filter(p -> p.getNome().toLowerCase().contains(busca))
                 .toList();
     }
 
     public List<Professor> buscarPorEspecialidade(String especialidade) {
-        return professores.stream()
-                .filter(p -> p.getEspecialidade().equalsIgnoreCase(especialidade))
+        return repository.listar().stream()
+                .filter(p -> p.getEspecialidade() != null
+                          && p.getEspecialidade().equalsIgnoreCase(especialidade))
                 .toList();
     }
 
@@ -83,16 +85,19 @@ public class ProfessorService {
         if (novaEspecialidade != null && !novaEspecialidade.isBlank()) {
             prof.setEspecialidade(novaEspecialidade);
         }
+        repository.salvar(prof);   // grava a alteracao no arquivo
     }
 
     // ---------- DELETE ----------
     public void remover(String cpf) {
-        Professor prof = buscarPorCpf(cpf).orElseThrow(() ->
-            new ProfessorNaoEncontradoException("Professor nao encontrado: " + cpf));
-        professores.remove(prof);
+        if (buscarPorCpf(cpf).isEmpty()) {
+            throw new ProfessorNaoEncontradoException("Professor nao encontrado: " + cpf);
+        }
+        repository.remover(cpf);
     }
 
+    // ---------- EXTRAS ----------
     public int total() {
-        return professores.size();
+        return repository.listar().size();
     }
 }
